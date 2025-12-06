@@ -1,0 +1,167 @@
+<!-- index.html -->
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora de Calorías </title>
+  <style>
+    /* Estilo profesional y moderno */
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#06b6d4;--muted:#94a3b8;--glass:rgba(255,255,255,0.04)}
+    *{box-sizing:border-box}
+    body{font-family:Inter,Segoe UI,system-ui,Roboto,'Helvetica Neue',Arial;color:#e6eef6;background:linear-gradient(180deg,#071021 0%, #081424 60%);margin:0;padding:32px;display:flex;align-items:center;justify-content:center;min-height:100vh}
+    .card{width:920px;max-width:96%;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:14px;padding:28px;box-shadow:0 10px 30px rgba(2,6,23,0.6);display:grid;grid-template-columns:1fr 420px;gap:20px;border:1px solid rgba(255,255,255,0.03)}
+    header{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+    header h1{font-size:20px;margin:0;color:var(--accent)}
+    header p{margin:0;color:var(--muted);font-size:13px}
+    .form{padding:6px 4px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+    .row{display:flex;gap:12px;margin-bottom:14px}
+    input[type="number"],select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:var(--card);color:#dbeafe;font-size:15px}
+    .col{flex:1}
+    .actions{display:flex;gap:10px;align-items:center}
+    button{background:var(--accent);color:#022;border:none;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.05);color:var(--muted);font-weight:600}
+    .result{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .big{font-size:28px;font-weight:700;color:#e6eef6}
+    .muted{color:var(--muted);font-size:13px}
+    footer{grid-column:1 / -1;margin-top:6px;color:var(--muted);font-size:12px;text-align:right}
+    @media (max-width:760px){.card{grid-template-columns:1fr;}.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <header>
+      <div>
+        <h1>Calculadora de Calorías <span style="font-size:12px;color:var(--muted);">(Modo EXODUS)</span></h1>
+        <p class="muted">Introduce tus datos y calcula tus calorías diarias (BMR × actividad)</p>
+      </div>
+      <div class="muted"><
+    </header>
+
+    <section class="form" aria-labelledby="form-title">
+      <h2 id="form-title" style="margin:0 0 12px 0;color:#e6eef6">Tus datos</h2>
+
+      <div class="row">
+        <div class="col">
+          <label for="weight">Peso (kg)</label>
+          <input id="weight" type="number" min="20" max="500" step="0.1" placeholder="ej. 70" />
+        </div>
+        <div class="col">
+          <label for="height">Altura (cm)</label>
+          <input id="height" type="number" min="80" max="260" step="0.1" placeholder="ej. 175" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="age">Edad (años)</label>
+          <input id="age" type="number" min="10" max="120" step="1" placeholder="ej. 30" />
+        </div>
+        <div class="col">
+          <label for="sex">Sexo</label>
+          <select id="sex">
+            <option value="male">Hombre</option>
+            <option value="female">Mujer</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <label for="activity">Nivel de actividad</label>
+        <select id="activity">
+          <option value="1.2">Sedentario — 1.2</option>
+          <option value="1.375">Ligero — 1.375</option>
+          <option value="1.55">Moderado — 1.55</option>
+          <option value="1.725">Intenso — 1.725</option>
+        </select>
+      </div>
+
+      <div class="actions">
+        <button id="calculate">Calcular</button>
+        <button id="reset" class="secondary">Limpiar</button>
+        <div style="margin-left:auto;color:var(--muted);font-size:13px">Fórmula: Mifflin‑St Jeor</div>
+      </div>
+
+      <div style="height:8px"></div>
+      <div class="muted">/div>
+    </section>
+
+    <aside>
+      <div class="result" aria-live="polite">
+        <div class="muted">Resultado</div>
+        <div style="height:12px"></div>
+        <div>BMR (Tasa metabólica basal): <div id="bmr" class="big">—</div></div>
+        <div style="height:10px"></div>
+        <div>TDEE (Calorías diarias estimadas): <div id="tdee" class="big">—</div></div>
+
+        <div style="height:12px"></div>
+        <div class="muted">Sugerencias rápidas</div>
+        <ul class="muted" id="tips">
+          <li>Introduce todos los campos y presiona <strong>Calcular</strong>.</li>
+          <li>Los resultados son estimaciones; consulta a un profesional para planes personalizados.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <footer>• Calculadora de calorias • Hecho por Dreex Content Studio</footer>
+  </main>
+
+  <script>
+    // Fórmula Mifflin‑St Jeor (kg, cm, años)
+    // Hombres: BMR = 10*w + 6.25*h - 5*age + 5
+    // Mujeres: BMR = 10*w + 6.25*h - 5*age - 161
+
+    const el = id => document.getElementById(id);
+    const show = (id, value) => el(id).textContent = value;
+
+    function calculateBMR(weight, height, age, sex){
+      const base = 10 * weight + 6.25 * height - 5 * age;
+      return sex === 'male' ? base + 5 : base - 161;
+    }
+
+    function formatNumber(n){ return Number.isFinite(n) ? Math.round(n) : '—'; }
+
+    function calculate(){
+      const weight = parseFloat(el('weight').value);
+      const height = parseFloat(el('height').value);
+      const age = parseInt(el('age').value, 10);
+      const sex = el('sex').value;
+      const activity = parseFloat(el('activity').value);
+
+      // Validación básica
+      if (!weight || !height || !age || age <= 0) {
+        alert('Por favor completa todos los campos con valores válidos.');
+        return;
+      }
+
+      const bmr = calculateBMR(weight, height, age, sex);
+      const tdee = bmr * activity;
+
+      show('bmr', formatNumber(bmr) + ' kcal/día');
+      show('tdee', formatNumber(tdee) + ' kcal/día');
+
+      const tips = el('tips');
+      tips.innerHTML = '';
+      const li1 = document.createElement('li');
+      li1.textContent = 'Si quieres perder peso, crea un déficit de 10–20% sobre tu TDEE.';
+      const li2 = document.createElement('li');
+      li2.textContent = 'Si buscas ganar masa muscular, añade un superávit de 10–15% y prioriza proteína.';
+      const li3 = document.createElement('li');
+      li3.textContent = 'Resultados estimados: consulta a un profesional para adaptarlo a tu caso.';
+      tips.appendChild(li1); tips.appendChild(li2); tips.appendChild(li3);
+    }
+
+    el('calculate').addEventListener('click', calculate);
+    el('reset').addEventListener('click', ()=>{
+      el('weight').value=''; el('height').value=''; el('age').value=''; el('sex').value='male'; el('activity').value='1.2'; show('bmr','—'); show('tdee','—');
+      el('tips').innerHTML = '<li>Introduce todos los campos y presiona <strong>Calcular</strong>.</li><li>Los resultados son estimaciones; consulta a un profesional para planes personalizados.</li>';
+    });
+
+    // Soporte: calcula al pulsar Enter
+    document.querySelectorAll('input').forEach(i=>i.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ calculate(); }}));
+  </script>
+</body>
+</html>
+
+
